@@ -1,0 +1,78 @@
+.call-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--slds-g-spacing-2, 0.5rem);
+}
+
+/* Launchpad pill buttons: gradient fill, or white with a thin cyan edge and purple text */
+.lp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.125rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+
+.lp-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+.lp-btn:focus-visible {
+    outline: 2px solid #5a3bd1;
+    outline-offset: 2px;
+}
+
+.lp-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.lp-filled {
+    color: #fff;
+    background: linear-gradient(135deg, var(--lp-a, #0b72d4) 0%, var(--lp-b, #7b5cf0) 100%);
+    box-shadow: 0 6px 16px rgba(91, 80, 220, 0.32);
+    --slds-c-icon-color-foreground-default: #fff;
+    --sds-c-icon-color-foreground-default: #fff;
+}
+
+.lp-outline {
+    color: #5a3bd1;
+    background: #fff;
+    border-color: #22b8f0;
+    box-shadow: 0 2px 8px rgba(34, 184, 240, 0.18);
+    --slds-c-icon-color-foreground-default: #5a3bd1;
+    --sds-c-icon-color-foreground-default: #5a3bd1;
+}
+
+.lp-danger {
+    color: #fff;
+    background: linear-gradient(135deg, #e0540a 0%, #c23934 100%);
+    box-shadow: 0 6px 16px rgba(194, 57, 52, 0.3);
+    --slds-c-icon-color-foreground-default: #fff;
+    --sds-c-icon-color-foreground-default: #fff;
+}
+
+.subtitle {
+    font-size: var(--slds-g-font-size-2, 0.8125rem);
+    color: var(--slds-g-color-neutral-base-30, #444);
+}
+
+.subtitle-warn {
+    color: var(--slds-g-color-error-base-40, #ba0517);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lp-btn {
+        transition: none;
+    }
+}

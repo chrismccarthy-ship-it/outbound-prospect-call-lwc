@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Plan__c</fullName>
+    <label>Call Plan</label>
+    <description>Talking points, do-not-discuss list and next step created in the Prospect Call List before the call.</description>
+    <inlineHelpText>Written by the Prospect Call List when the rep clicks Create Call Plan.</inlineHelpText>
+    <type>LongTextArea</type>
+    <length>32000</length>
+    <visibleLines>12</visibleLines>
+    <required>false</required>
+</CustomField>

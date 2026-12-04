@@ -1,0 +1,270 @@
+<template>
+    <div class={rootClass} style={rootStyle} onkeydown={handleKeydown}>
+        <header class="head">
+            <div class="brand">
+                <template lwc:if={logoUrl}>
+                    <img class="logo" src={logoUrl} alt={logoAltText} />
+                </template>
+                <div>
+                    <h2 class="title">{headingText}</h2>
+                    <template lwc:if={subheadingText}>
+                        <p class="sub">{subheadingText}</p>
+                    </template>
+                </div>
+            </div>
+            <div class="kpis">
+                <div class="kpi kpi-high"><span class="kpi-n">{highCount}</span><span class="kpi-l">High priority</span></div>
+                <div class="kpi kpi-total"><span class="kpi-n">{rows.length}</span><span class="kpi-l">Prospects</span></div>
+                <div class="kpi kpi-avg"><span class="kpi-n">{averageScore}</span><span class="kpi-l">Avg score</span></div>
+            </div>
+        </header>
+
+        <template lwc:if={error}>
+            <div class="notice notice-error" role="alert">{error}</div>
+        </template>
+        <template lwc:if={loading}>
+            <lightning-spinner alternative-text="Loading prospects" size="small"></lightning-spinner>
+        </template>
+
+        <div class="layout">
+            <div class="table-wrap">
+                <table class="grid">
+                    <caption class="slds-assistive-text">Prospects ranked by weighted score, high priority first</caption>
+                    <thead>
+                        <tr>
+                            <template for:each={columns} for:item="col">
+                                <th key={col.key} scope="col" aria-sort={col.ariaSort} class={col.thClass}>
+                                    <template lwc:if={col.sortable}>
+                                        <button type="button" class="sort-btn" data-key={col.key} onclick={handleSort}>
+                                            <span>{col.label}</span>
+                                            <span class="sort-arrow" aria-hidden="true">{col.arrow}</span>
+                                        </button>
+                                    </template>
+                                    <template lwc:else>{col.label}</template>
+                                </th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={rows} for:item="p">
+                            <tr key={p.id} class={p.rowClass} data-id={p.id} onclick={handleSelect}>
+                                <template lwc:if={show.score}><td class="cell-score metric" tabindex="0" data-id={p.id} data-metric="score"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    <span class={p.pillClass}>{p.priority}</span>
+                                    <span class="score-num">{p.score}</span>
+                                    <span class="bar" aria-hidden="true"><span class="bar-fill" style={p.barStyle}></span></span>
+                                </td></template>
+                                <template lwc:if={show.prospect}><td class="cell-who">
+                                    <span class="company">{p.company}</span>
+                                    <span class="contact">{p.contactName}, {p.title}</span>
+                                </td></template>
+                                <template lwc:if={show.lastContact}><td class="metric" tabindex="0" data-id={p.id} data-metric="recency"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    {p.daysSinceContact}d ago
+                                </td></template>
+                                <template lwc:if={show.csat}><td class="metric" tabindex="0" data-id={p.id} data-metric="csat"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    <span class={p.csatClass}>{p.csatText}</span>
+                                </td></template>
+                                <template lwc:if={show.nps}><td class="metric" tabindex="0" data-id={p.id} data-metric="nps"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    <span class={p.npsClass}>{p.nps}</span>
+                                </td></template>
+                                <template lwc:if={show.interactions}><td class="metric" tabindex="0" data-id={p.id} data-metric="interactions"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    {p.interactions.length}
+                                </td></template>
+                                <template lwc:if={show.owned}><td class="metric" tabindex="0" data-id={p.id} data-metric="owned"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    {p.ownedText}
+                                </td></template>
+                                <template lwc:if={show.interest}><td class="metric" tabindex="0" data-id={p.id} data-metric="interest"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    {p.interestText}
+                                </td></template>
+                                <template lwc:if={show.notes}><td class="metric cell-notes" tabindex="0" data-id={p.id} data-metric="notes"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    <span class="clamp">{p.meetingNotes}</span>
+                                </td></template>
+                                <template lwc:if={show.call}><td class="cell-call">
+                                    <c-outbound-call-button
+                                        mode="Specific phone number"
+                                        phone-number={p.phone}
+                                        target-name={p.contactName}
+                                        button-label="Call"
+                                        variant="brand"
+                                        oncallplaced={handleCallPlaced}
+                                onbeforecall={handleBeforeCall}
+                                    ></c-outbound-call-button>
+                                </td></template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+
+            <aside class="detail" aria-label="Prospect detail">
+                <template lwc:if={selected}>
+                    <div class="d-col">
+                        <div class="d-head">
+                            <div>
+                                <h3 class="d-company">{selected.company}</h3>
+                                <p class="d-contact">{selected.contactName}, {selected.title}</p>
+                                <p class="d-contact">{selected.employees} employees</p>
+                            </div>
+                            <span class={selected.pillClass}>{selected.priority} · {selected.score}</span>
+                        </div>
+
+                        <div class="d-actions">
+                            <c-outbound-call-button
+                                mode="Specific phone number"
+                                phone-number={selected.phone}
+                                target-name={selected.contactName}
+                                button-label="Call now"
+                                variant="brand"
+                                show-target
+                                oncallplaced={handleCallPlaced}
+                                onbeforecall={handleBeforeCall}
+                            ></c-outbound-call-button>
+                            <button type="button" class="lp-btn lp-outline" onclick={handleCreatePlan} disabled={planBusy}>
+                                <lightning-icon class="icon" icon-name="utility:agent_astro" size="x-small" alternative-text=""></lightning-icon>
+                                <span>Create Call Plan</span>
+                            </button>
+                        </div>
+
+                        <section class="block">
+                            <div class="ai-tag"><span class="ai-dot" aria-hidden="true"></span>{notesLabel}</div>
+                            <p class="notes">{notesText}</p>
+                            <template lwc:if={notesBusy}><p class="muted" role="status">Agentforce is writing the notes...</p></template>
+                        </section>
+
+                        <section class="block">
+                            <h4 class="block-h">Products</h4>
+                            <p class="chips-label">Owned</p>
+                            <div class="chips">
+                                <template for:each={selected.productsOwned} for:item="x">
+                                    <span key={x} class="chip chip-owned">{x}</span>
+                                </template>
+                                <template lwc:if={selected.noneOwned}><span class="muted">None yet</span></template>
+                            </div>
+                            <p class="chips-label">Interested in</p>
+                            <div class="chips">
+                                <template for:each={selected.productsInterested} for:item="x">
+                                    <span key={x} class="chip chip-interest">{x}</span>
+                                </template>
+                                <template lwc:if={selected.noneInterested}><span class="muted">No interest shown</span></template>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="d-col">
+                        <template lwc:if={plan}>
+                            <section class="lp-card" aria-live="polite">
+                                <div class="lp-head">
+                                    <span class="lp-tile"><lightning-icon icon-name="utility:agent_astro" size="small" variant="inverse" alternative-text=""></lightning-icon></span>
+                                    <span class="lp-title">Call Plan</span>
+                                </div>
+                                <div class="lp-rule"></div>
+                                <p class="lp-label">{planLabel}</p>
+                                <p class="lp-head-text">{plan.headline}</p>
+                                <p class="lp-text"><strong>Open with:</strong> {plan.opener}</p>
+                                <p class="lp-label">Talk about</p>
+                                <ul class="lp-list">
+                                    <template for:each={plan.talkAbout} for:item="t">
+                                        <li key={t}>{t}</li>
+                                    </template>
+                                </ul>
+                                <p class="lp-label lp-label-no">Do not discuss</p>
+                                <ul class="lp-list lp-list-no">
+                                    <template for:each={plan.avoid} for:item="t">
+                                        <li key={t}>{t}</li>
+                                    </template>
+                                </ul>
+                                <p class="lp-label">Next step</p>
+                                <p class="lp-text">{plan.nextStep}</p>
+                                <template lwc:if={saveInfo}>
+                                    <div class="lp-rule"></div>
+                                    <p class="save-line" role="status">
+                                        <span class={saveInfo.cls}>{saveInfo.text}</span>
+                                        <template lwc:if={saveInfo.url}>
+                                            <a href={saveInfo.url} target="_blank" rel="noopener noreferrer">{saveInfo.linkText}</a>
+                                        </template>
+                                    </p>
+                                    <template lwc:if={saveInfo.retry}>
+                                        <button type="button" class="lp-btn lp-outline save-btn" onclick={handleSaveToCall}>
+                                            <span>Save to voice call</span>
+                                        </button>
+                                    </template>
+                                </template>
+                            </section>
+                        </template>
+                        <template lwc:if={planBusy}>
+                            <p class="muted" role="status">Building the call plan...</p>
+                        </template>
+
+                        <section class="block block-flush">
+                            <h4 class="block-h">Previous interactions</h4>
+                            <ol class="timeline">
+                                <template for:each={selected.interactions} for:item="i">
+                                    <li key={i.summary} class="tl-item">
+                                        <span class="tl-when">{i.when_x} · {i.channel}</span>
+                                        <span class="tl-what">{i.summary}</span>
+                                    </li>
+                                </template>
+                            </ol>
+                        </section>
+                    </div>
+                </template>
+            </aside>
+        </div>
+
+        <template lwc:if={tip}>
+            <div class="tip" role="tooltip" style={tip.style}>
+                <div class="ai-tag"><span class="ai-dot" aria-hidden="true"></span>Agentforce</div>
+                <p class="tip-title">{tip.title}: <span class="tip-value">{tip.value}</span></p>
+                <p class="tip-label">What it is</p>
+                <p class="tip-text">{tip.what}</p>
+                <p class="tip-label">What it means for {tip.company}</p>
+                <p class="tip-text">{tip.means}</p>
+            </div>
+        </template>
+        <template lwc:if={warn}>
+            <div class="modal-back" onclick={handleWarnCancel}>
+                <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="warn-title" aria-describedby="warn-desc" onclick={stopClick} onkeydown={handleWarnKey}>
+                    <div class="modal-head">
+                        <span class="modal-flag" aria-hidden="true">
+                            <lightning-icon icon-name="utility:warning" size="small" variant="inverse" alternative-text=""></lightning-icon>
+                        </span>
+                        <h3 id="warn-title" class="modal-title">{warnTitle}</h3>
+                    </div>
+                    <div id="warn-desc" class="modal-text">
+                        <template lwc:if={warnStepTwo}>
+                            <p class="modal-p">Calling {warn.contactName} at {warn.company} unprepared means:</p>
+                            <ul class="modal-list">
+                                <li>You will not have talking points matched to their CSAT, NPS, products and history.</li>
+                                <li>{warnTopicsText}</li>
+                                <li>The voice call record will be marked as placed without a plan, so your team can see the call was not prepared.</li>
+                            </ul>
+                            <p class="modal-p">The plan takes a few seconds to create.</p>
+                        </template>
+                        <template lwc:else>
+                            <p class="modal-p">
+                                You are about to call <strong>{warn.contactName}</strong> at {warn.company} without a call plan.
+                                Create one first to get talking points and the topics to avoid, and it will be saved to the voice call record.
+                            </p>
+                        </template>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="lp-btn lp-filled modal-primary" onclick={handleWarnCreate}>
+                            <lightning-icon class="icon" icon-name="utility:agent_astro" size="x-small" alternative-text=""></lightning-icon>
+                            <span>Create Call Plan</span>
+                        </button>
+                        <button type="button" class="lp-btn lp-grey" onclick={handleWarnCallAnyway}>
+                            <span>Call anyway</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

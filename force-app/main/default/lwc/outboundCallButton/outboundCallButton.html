@@ -1,0 +1,22 @@
+<template>
+    <div class="call-wrap">
+        <button type="button" class={buttonClass} disabled={busy} onclick={handleClick}>
+            <lightning-icon class="icon" icon-name="utility:outbound_call" size="x-small" alternative-text=""></lightning-icon>
+            <span>{buttonLabel}</span>
+        </button>
+
+        <template lwc:if={showSubtitle}>
+            <span class={subtitleClass} role="status">{subtitle}</span>
+        </template>
+
+        <!-- Hidden dialer. lightning-click-to-dial hands the number to the registered softphone
+             (Voice / Partner Contact Center, or Open CTI). The button calls its click() method. -->
+        <div class="slds-assistive-text">
+            <lightning-click-to-dial
+                lwc:ref="dialer"
+                value={dialValue}
+                record-id={dialRecordId}
+            ></lightning-click-to-dial>
+        </div>
+    </div>
+</template>

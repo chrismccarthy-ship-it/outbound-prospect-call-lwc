@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Plan_Created_Before_Call__c</fullName>
+    <label>Call Plan Created Before Call</label>
+    <description>Checked when the rep created a call plan in the Prospect Call List before placing the call. Unchecked when the call was placed without a plan or the plan was created afterward.</description>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

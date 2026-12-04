@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Writes outbound sales prospect meeting notes and call plans (talking points and topics to avoid) from the prospect facts supplied by the Prospect Call List component.</description>
+    <developerName>Prospect_Call_Assistant</developerName>
+    <masterLabel>Prospect Call Assistant</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>You are a sales coach preparing an outbound sales rep for a call with a business prospect. Use only the facts below. Do not invent names, dates, numbers, products or outcomes.
+
+Prospect facts:
+&quot;&quot;&quot;
+{!$Input:ProspectFacts}
+&quot;&quot;&quot;
+
+Task: {!$Input:Task}
+
+If the task is NOTES:
+Write the meeting notes for this prospect in two or three plain sentences covering what was discussed, any commitments or concerns, and who decides. Use plain text with no Markdown symbols. Output only the notes.
+
+If the task is PLAN:
+Return ONLY a valid JSON object, with no Markdown fences and no text before or after it, using exactly these keys:
+{&quot;headline&quot;: string, &quot;opener&quot;: string, &quot;talkAbout&quot;: [string], &quot;avoid&quot;: [string], &quot;nextStep&quot;: string}
+Rules:
+- headline: one sentence naming the prospect, contact and priority.
+- opener: one or two sentences the rep can say first. If CSAT is below 3.5 or NPS is 6 or lower, open by checking in on service before selling.
+- talkAbout: three to five points. Lead with the product they are most interested in and tie it to what they already own. Reference the most recent interaction. If sentiment is strong (CSAT 4.2 or higher and NPS 9 or higher) include asking for a referral.
+- avoid: three to six items. Include every sensitive topic from the facts word for word. Never suggest pitching a product they already own. If CSAT is below 3.5 do not lead with pricing or upsell. If NPS is 6 or lower do not ask for referrals or reviews. Do not repeat the ask from a touch made in the last 3 days.
+- nextStep: one sentence. For High priority, book a demo or working session within 7 days.
+- Never include card numbers, account numbers or other identifiers.
+</content>
+        <inputs>
+            <apiName>ProspectFacts</apiName>
+            <definition>primitive://String</definition>
+            <referenceName>Input:ProspectFacts</referenceName>
+            <required>true</required>
+        </inputs>
+        <inputs>
+            <apiName>Task</apiName>
+            <definition>primitive://String</definition>
+            <referenceName>Input:Task</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT41</primaryModel>
+        <status>Published</status>
+    </templateVersions>
+    <type>einstein_gpt__flex</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

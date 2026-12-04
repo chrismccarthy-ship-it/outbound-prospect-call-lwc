@@ -1,0 +1,50 @@
+<template>
+    <div class="root" style={rootStyle}>
+        <template lwc:if={error}>
+            <p class="msg msg-warn" role="alert">Could not load the call plan.</p>
+        </template>
+        <template lwc:elseif={hasPlan}>
+            <section class="card" aria-labelledby="plan-title">
+                <div class="head">
+                    <span class="tile"><lightning-icon icon-name="utility:agent_astro" size="small" variant="inverse" alternative-text=""></lightning-icon></span>
+                    <span id="plan-title" class="title">Call Plan</span>
+                    <span class={badgeClass}>
+                        <lightning-icon icon-name={badgeIcon} size="xx-small" alternative-text=""></lightning-icon>
+                        <span>{badgeText}</span>
+                    </span>
+                </div>
+                <div class="rule"></div>
+
+                <template lwc:if={parsed}>
+                    <p class="label">{parsed.title}</p>
+                    <p class="headline">{parsed.headline}</p>
+                    <template lwc:if={parsed.opener}>
+                        <p class="text"><strong>Open with:</strong> {parsed.opener}</p>
+                    </template>
+                    <template lwc:if={parsed.talk.length}>
+                        <p class="label">Talk about</p>
+                        <ul class="list">
+                            <template for:each={parsed.talk} for:item="t"><li key={t.key}>{t.text}</li></template>
+                        </ul>
+                    </template>
+                    <template lwc:if={parsed.avoid.length}>
+                        <p class="label label-no">Do not discuss</p>
+                        <ul class="list list-no">
+                            <template for:each={parsed.avoid} for:item="t"><li key={t.key}>{t.text}</li></template>
+                        </ul>
+                    </template>
+                    <template lwc:if={parsed.next}>
+                        <p class="label">Next step</p>
+                        <p class="text">{parsed.next}</p>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p class="raw">{planText}</p>
+                </template>
+            </section>
+        </template>
+        <template lwc:elseif={showEmpty}>
+            <p class="msg">No call plan was saved to this call. Plans are saved when a rep places the call from the Prospect Call List.</p>
+        </template>
+    </div>
+</template>

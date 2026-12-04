@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Prospect Call List</masterLabel>
+    <description>Outbound sales call list: weighted priority score, CSAT, NPS, products, previous interactions, Agentforce meeting notes and metric explanations, a call button and a Create Call Plan action.</description>
+    <targets>
+        <target>lightning__HomePage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__Tab</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__HomePage,lightning__AppPage">
+            <property name="heading" type="String" label="Title" description="Heading shown at the top. Blank uses Prospects to call."/>
+            <property name="subheading" type="String" label="Subtitle" description="Text under the title. Blank uses the default sentence."/>
+            <property name="hideSubheading" type="Boolean" label="Hide subtitle" default="false" description="Remove the subtitle line."/>
+            <property name="logoUrl" type="String" label="Logo URL" description="Shown top left next to the title. Use a static resource path such as /resource/AdpLogo, or a Salesforce file or CDN URL your org allows."/>
+            <property name="logoAlt" type="String" label="Logo alt text" description="Short description of the logo for screen readers. Leave blank if the logo is decorative."/>
+            <property name="primaryColor" type="String" label="Primary color" description="Start of the blue gradient used for buttons, tiles and bars. Any CSS color, for example #0b72d4."/>
+            <property name="accentColor" type="String" label="Accent color" description="End of the gradient, for example #7b5cf0."/>
+            <property name="highPriorityColor" type="String" label="High priority color" description="Highlight for high priority rows and the High priority tile, for example #e8710a."/>
+            <property name="headerStartColor" type="String" label="Column header gradient start" description="Left color of the column header gradient. Blank uses a soft lavender, for example #f1ecff."/>
+            <property name="headerEndColor" type="String" label="Column header gradient end" description="Right color of the column header gradient. Blank uses a pale cyan, for example #e3f6ff."/>
+            <property name="plainHeaders" type="Boolean" label="Plain column headers (no gradient)" default="false" description="Use a flat grey header row instead of the gradient."/>
+            <property name="hideScore" type="Boolean" label="Hide column: Priority score" default="false" description="Remove the Priority score column from the list."/>
+            <property name="hideProspect" type="Boolean" label="Hide column: Prospect" default="false" description="Remove the Prospect column from the list."/>
+            <property name="hideLastContact" type="Boolean" label="Hide column: Last contact" default="false" description="Remove the Last contact column from the list."/>
+            <property name="hideCsat" type="Boolean" label="Hide column: CSAT" default="false" description="Remove the CSAT column from the list."/>
+            <property name="hideNps" type="Boolean" label="Hide column: NPS" default="false" description="Remove the NPS column from the list."/>
+            <property name="hideInteractions" type="Boolean" label="Hide column: Interactions" default="false" description="Remove the Interactions column from the list."/>
+            <property name="hideOwned" type="Boolean" label="Hide column: Owns" default="false" description="Remove the Owns column from the list."/>
+            <property name="hideInterest" type="Boolean" label="Hide column: Interested in" default="false" description="Remove the Interested in column from the list."/>
+            <property name="hideNotes" type="Boolean" label="Hide column: Latest meeting notes" default="false" description="Remove the Latest meeting notes column from the list."/>
+            <property name="hideCall" type="Boolean" label="Hide column: Call" default="false" description="Remove the Call column from the list."/>
+            <property name="columnLabels" type="String" label="Column names" description="Rename columns as id=Name pairs separated by commas. Ids: score, prospect, lastContact, csat, nps, interactions, owned, interest, notes, call. Example: score=Priority, csat=Satisfaction"/>
+            <property name="prospectsJson" type="String" label="Custom prospect data (JSON)" description="Replaces the sample prospects. A JSON array of objects with: id, company, contactName, title, phone, employees, csat (0 to 5), nps (0 to 10), daysSinceContact, productsOwned [], productsInterested [], sensitiveTopics [], interactions [{when_x, channel, summary}], meetingNotes. Scores are calculated for you. Leave blank for the sample data."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

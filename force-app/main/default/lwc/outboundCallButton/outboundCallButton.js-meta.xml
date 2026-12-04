@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Outbound Call Button</masterLabel>
+    <description>Button that starts an outbound call through the Voice / Partner Contact Center softphone. Dials this record, a lookup on it, a hardcoded Account or Contact Id, or a hardcoded phone number.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__AppPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="mode" type="String" label="Call target"
+                datasource="This record,Lookup field,Specific record,Specific phone number"
+                default="This record"
+                description="This record: Account, Contact and Lead use their own phone; Case uses its Contact then Account; Opportunity uses its primary Contact Role then Account. Lookup field: follow the lookup named below. Specific record: a hardcoded Account or Contact Id. Specific phone number: a hardcoded number."/>
+            <property name="lookupField" type="String" label="Lookup field API name"
+                description="Used when Call target is Lookup field. Lookup on this record to an Account, Contact or Lead, for example AccountId, ContactId or Primary_Contact__c."/>
+            <property name="targetRecordId" type="String" label="Hardcoded Account or Contact Id"
+                description="Used when Call target is Specific record. 15 or 18 character Id starting 001 (Account), 003 (Contact) or 00Q (Lead)."/>
+            <property name="phoneNumber" type="String" label="Hardcoded phone number"
+                description="Used when Call target is Specific phone number. Any format; 10 digit numbers are dialed as +1, a leading + is kept."/>
+            <property name="targetName" type="String" label="Display name (phone number only)"
+                description="Optional name shown in the toast and next to the button when dialing a hardcoded number."/>
+            <property name="phoneField" type="String" label="Phone field API name (optional)"
+                description="Field to read the number from on the Account or Contact, for example Mobile_Direct__c. Blank uses Phone, then MobilePhone. A field that does not exist on the target object is ignored."/>
+            <property name="buttonLabel" type="String" label="Button label" default="Call"/>
+            <property name="variant" type="String" label="Button style"
+                datasource="brand,brand-outline,neutral,success,destructive" default="brand"/>
+            <property name="showTarget" type="Boolean" label="Show who will be called" default="false"
+                description="Shows the name and number, or why there is no number, next to the button."/>
+        </targetConfig>
+        <targetConfig targets="lightning__HomePage,lightning__AppPage">
+            <property name="mode" type="String" label="Call target"
+                datasource="Specific record,Specific phone number"
+                default="Specific phone number"
+                description="Home and App pages have no current record, so hardcode an Account or Contact Id, or a phone number."/>
+            <property name="targetRecordId" type="String" label="Hardcoded Account or Contact Id"
+                description="Used when Call target is Specific record. 15 or 18 character Id starting 001 (Account), 003 (Contact) or 00Q (Lead)."/>
+            <property name="phoneNumber" type="String" label="Hardcoded phone number"
+                description="Used when Call target is Specific phone number. Any format; 10 digit numbers are dialed as +1, a leading + is kept."/>
+            <property name="targetName" type="String" label="Display name (phone number only)"
+                description="Optional name shown in the toast and next to the button when dialing a hardcoded number."/>
+            <property name="phoneField" type="String" label="Phone field API name (optional)"
+                description="Field to read the number from on the Account or Contact. Blank uses Phone, then MobilePhone."/>
+            <property name="buttonLabel" type="String" label="Button label" default="Call"/>
+            <property name="variant" type="String" label="Button style"
+                datasource="brand,brand-outline,neutral,success,destructive" default="brand"/>
+            <property name="showTarget" type="Boolean" label="Show who will be called" default="false"
+                description="Shows the name and number, or why there is no number, next to the button."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
