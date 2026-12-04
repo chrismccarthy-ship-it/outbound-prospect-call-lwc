@@ -400,6 +400,12 @@
     color: #333;
 }
 
+.chip-fit {
+    display: inline-block;
+    background: #dcfce7;
+    color: #14532d;
+}
+
 .chip-interest {
     background: #dbeafe;
     color: #0b3d91;

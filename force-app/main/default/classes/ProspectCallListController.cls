@@ -35,6 +35,7 @@ public with sharing class ProspectCallListController {
         @AuraEnabled public Integer daysSinceContact;
         @AuraEnabled public List<String> productsOwned = new List<String>();
         @AuraEnabled public List<String> productsInterested = new List<String>();
+        @AuraEnabled public String productFit;      // a product they do not own that could be relevant
         @AuraEnabled public List<String> sensitiveTopics = new List<String>();
         @AuraEnabled public List<Interaction> interactions = new List<Interaction>();
         @AuraEnabled public String meetingNotes;
@@ -211,7 +212,7 @@ public with sharing class ProspectCallListController {
             'Company: ' + p.company,
             'Industry: ' + (String.isBlank(p.industry) ? 'not specified' : p.industry),
             'Contact: ' + p.contactName + ', ' + p.title,
-            'Employees: ' + p.employees,
+            (p.employees != null && p.employees > 0 ? 'Employees: ' + p.employees : 'Prospect type: individual or household'),
             'Priority: ' + p.priority + ' (score ' + p.score + ' of 100)',
             'CSAT: ' + p.csat + ' of 5',
             'NPS answer: ' + p.nps + ' of 10',
@@ -335,10 +336,13 @@ public with sharing class ProspectCallListController {
         } else {
             plan.talkAbout.add('Sentiment is steady (CSAT ' + p.csat + ', NPS ' + p.nps + '). Reinforce value delivered by ' + firstOf(p.productsOwned, 'the current solution') + ' with one concrete outcome.');
         }
-        if (p.employees >= 500) {
+        if (p.employees != null && p.employees >= 500) {
             plan.talkAbout.add('At ' + p.employees + ' employees, raise multi-entity payroll, compliance and reporting needs.');
-        } else {
+        } else if (p.employees != null && p.employees > 0) {
             plan.talkAbout.add('At ' + p.employees + ' employees, keep it simple: time saved on payroll and onboarding.');
+        }
+        if (!String.isBlank(p.productFit)) {
+            plan.talkAbout.add('Product fit potential: ' + p.productFit + '. They do not have it yet and it connects to what they already use.');
         }
 
         // What not to discuss.
@@ -386,6 +390,7 @@ public with sharing class ProspectCallListController {
             'Lauren confirmed the Q1 payroll consolidation across 6 entities. Time and Attendance pilot went well in two depots. As CFO she owns the budget and wants an ROI summary before the board meeting.');
         a.productsOwned = new List<String>{ 'Workforce Now' };
         a.productsInterested = new List<String>{ 'Time and Attendance', 'Talent Management', 'Benefits Administration' };
+        a.productFit = 'Retirement Services';
         a.interactions = new List<Interaction>{
             new Interaction('Nov 30', 'Meeting', 'Reviewed pilot results at two depots and agreed on an ROI summary for the board'),
             new Interaction('Nov 22', 'Email', 'Sent the multi-entity payroll consolidation overview'),
@@ -399,6 +404,7 @@ public with sharing class ProspectCallListController {
             'Marcus wants to move off spreadsheets for onboarding new hygienists. Asked about state compliance for multi-location payroll. Prefers short emails with a single ask.');
         b.productsOwned = new List<String>{ 'RUN Powered by ADP' };
         b.productsInterested = new List<String>{ 'Benefits Administration', 'HR Compliance Assist' };
+        b.productFit = 'Time and Attendance';
         b.interactions = new List<Interaction>{
             new Interaction('Nov 25', 'Call', 'Walked through onboarding workflow and state compliance'),
             new Interaction('Nov 12', 'Email', 'Shared the multi-location payroll checklist'),
@@ -411,6 +417,7 @@ public with sharing class ProspectCallListController {
             'Priya raised two late payroll corrections in November and asked for a named service contact. Still evaluating a competing HCM suite for 2027. Open to a Talent Management demo only after service issues are addressed.');
         c.productsOwned = new List<String>{ 'Workforce Now', 'Payroll Services' };
         c.productsInterested = new List<String>{ 'Talent Management' };
+        c.productFit = 'Analytics and Insights';
         c.interactions = new List<Interaction>{
             new Interaction('Dec 01', 'Case', 'Escalated late payroll correction, awaiting resolution'),
             new Interaction('Nov 19', 'Call', 'Raised a second correction and asked for a named service contact'),
@@ -423,6 +430,7 @@ public with sharing class ProspectCallListController {
             'Elena is building the 2027 HR roadmap and wants a single employee record across payroll and benefits. Compliance and audit trail are board-level priorities.');
         d.productsOwned = new List<String>{ 'Workforce Now', 'Benefits Administration' };
         d.productsInterested = new List<String>{ 'Talent Management', 'Analytics and Insights' };
+        d.productFit = 'Retirement Services';
         d.interactions = new List<Interaction>{
             new Interaction('Nov 20', 'Meeting', 'Roadmap workshop on a single employee record'),
             new Interaction('Nov 06', 'Email', 'Sent the audit trail overview'),
@@ -434,6 +442,7 @@ public with sharing class ProspectCallListController {
             'Tom needs high-volume onboarding and fast, accurate payroll for temp workers across 12 states. Interested in a PEO model but not ready to commit.');
         e.productsOwned = new List<String>{ 'Payroll Services' };
         e.productsInterested = new List<String>{ 'TotalSource PEO', 'Time and Attendance' };
+        e.productFit = 'Benefits Administration';
         e.interactions = new List<Interaction>{
             new Interaction('Nov 13', 'Call', 'Discussed PEO model and multi-state compliance'),
             new Interaction('Oct 30', 'Email', 'Shared the temp-worker onboarding case study')
@@ -445,6 +454,7 @@ public with sharing class ProspectCallListController {
             'Grace asked about tip reporting and seasonal hiring. Quiet since the webinar, timing depends on the new fiscal year.');
         f.productsOwned = new List<String>{ 'RUN Powered by ADP' };
         f.productsInterested = new List<String>{ 'Time and Attendance' };
+        f.productFit = 'HR Compliance Assist';
         f.interactions = new List<Interaction>{
             new Interaction('Oct 31', 'Webinar', 'Attended the seasonal hiring webinar'),
             new Interaction('Oct 08', 'Email', 'Sent the tip reporting guide')
@@ -455,6 +465,7 @@ public with sharing class ProspectCallListController {
             'Sam is cost-conscious and compares ADP to a local payroll provider. No decision maker identified yet.');
         g.productsOwned = new List<String>();
         g.productsInterested = new List<String>{ 'RUN Powered by ADP' };
+        g.productFit = 'Time and Attendance';
         g.interactions = new List<Interaction>{
             new Interaction('Oct 17', 'Call', 'Introductory call, asked for a price comparison')
         };
@@ -465,6 +476,7 @@ public with sharing class ProspectCallListController {
             'Jordan was frustrated by a missed certified payroll deadline last quarter. Prefers email and has not returned the last two calls.');
         h.productsOwned = new List<String>{ 'Payroll Services' };
         h.productsInterested = new List<String>();
+        h.productFit = 'Time and Attendance';
         h.interactions = new List<Interaction>{
             new Interaction('Oct 06', 'Case', 'Missed certified payroll deadline, resolved with credit')
         };
@@ -475,6 +487,7 @@ public with sharing class ProspectCallListController {
             'Marisol is reviewing benefits administration options ahead of open enrollment and asked how it connects to the payroll data Harborview already runs. She wants a side by side with her current broker before involving the CFO.');
         i.productsOwned = new List<String>{ 'Workforce Now' };
         i.productsInterested = new List<String>{ 'Benefits Administration', 'Retirement Services' };
+        i.productFit = 'Time and Attendance';
         i.interactions = new List<Interaction>{
             new Interaction('Nov 13', 'Call', 'Discussed open enrollment timing and the benefits data feed from payroll'),
             new Interaction('Nov 05', 'Email', 'Sent the benefits administration overview and a broker comparison template'),

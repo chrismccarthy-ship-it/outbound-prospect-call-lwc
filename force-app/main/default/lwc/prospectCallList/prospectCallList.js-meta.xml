@@ -31,10 +31,12 @@
             <property name="hideInteractions" type="Boolean" label="Hide column: Interactions" default="false" description="Remove the Interactions column from the list."/>
             <property name="hideOwned" type="Boolean" label="Hide column: Owns" default="false" description="Remove the Owns column from the list."/>
             <property name="hideInterest" type="Boolean" label="Hide column: Interested in" default="false" description="Remove the Interested in column from the list."/>
+            <property name="hideFit" type="Boolean" label="Hide column: Product fit potential" default="false" description="Remove the Product fit potential column from the list."/>
             <property name="hideNotes" type="Boolean" label="Hide column: Latest meeting notes" default="false" description="Remove the Latest meeting notes column from the list."/>
             <property name="hideCall" type="Boolean" label="Hide column: Call" default="false" description="Remove the Call column from the list."/>
-            <property name="columnLabels" type="String" label="Column names" description="Rename columns as id=Name pairs separated by commas. Ids: score, prospect, lastContact, csat, nps, interactions, owned, interest, notes, call. Example: score=Priority, csat=Satisfaction"/>
-            <property name="prospectsJson" type="String" label="Custom prospect data (JSON)" description="Replaces the sample prospects. A JSON array of objects with: id, company, contactName, title, phone, employees, csat (0 to 5), nps (0 to 10), daysSinceContact, productsOwned [], productsInterested [], sensitiveTopics [], interactions [{when_x, channel, summary}], meetingNotes. Scores are calculated for you. Leave blank for the sample data."/>
+            <property name="productFitOverrides" type="String" label="Product fit potential (change per prospect)" description="Change the suggested product for any prospect as name=Product pairs separated by commas. The name can be the contact name, company or prospect id. Example: Lauren Bailey=Roth IRA, Larry Baxter=HELOC. Anyone not listed keeps the built-in suggestion."/>
+            <property name="columnLabels" type="String" label="Column names" description="Rename columns as id=Name pairs separated by commas. Ids: score, prospect, lastContact, csat, nps, interactions, owned, interest, fit, notes, call. Example: score=Priority, csat=Satisfaction"/>
+            <property name="prospectsJson" type="String" label="Custom prospect data (JSON)" description="Replaces the sample prospects. A JSON array of objects with: id, company, contactName, title, phone, employees, csat (0 to 5), nps (0 to 10), daysSinceContact, productsOwned [], productsInterested [], productFit, sensitiveTopics [], interactions [{when_x, channel, summary}], meetingNotes. Scores are calculated for you. Leave blank for the sample data."/>
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

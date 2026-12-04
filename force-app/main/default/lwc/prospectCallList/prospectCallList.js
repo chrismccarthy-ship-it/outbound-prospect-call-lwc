@@ -19,6 +19,7 @@ const COLUMNS = [
     { id: 'interactions', key: 'interactionCount', label: 'Interactions', sortable: true },
     { id: 'owned', key: 'ownedCount', label: 'Owns', sortable: true },
     { id: 'interest', key: 'interestCount', label: 'Interested in', sortable: true },
+    { id: 'fit', key: 'fitText', label: 'Product fit potential', sortable: true },
     { id: 'notes', key: 'meetingNotes', label: 'Latest meeting notes', sortable: true },
     { id: 'call', key: 'call', label: 'Call', sortable: false }
 ];
@@ -53,11 +54,14 @@ export default class ProspectCallList extends LightningElement {
     @api hideInteractions = false;
     @api hideOwned = false;
     @api hideInterest = false;
+    @api hideFit = false;
+    @api productFitOverrides;
     @api hideNotes = false;
     @api hideCall = false;
 
     loadedJson;
     loadedIndustry;
+    loadedFit;
     prospects = [];
     loading = true;
     error;
@@ -101,12 +105,17 @@ export default class ProspectCallList extends LightningElement {
             ((this.prospectsJson || '') !== this.loadedJson || this.industryValue !== this.loadedIndustry)
         ) {
             this.load();
+        } else if (this.loadedFit !== undefined && (this.productFitOverrides || '') !== this.loadedFit) {
+            // Only the product fit text changed, so re-label the rows without calling the server again.
+            this.loadedFit = this.productFitOverrides || '';
+            this.prospects = this.prospects.map((p) => this.decorate(p));
         }
     }
 
     load() {
         this.loadedJson = this.prospectsJson || '';
         this.loadedIndustry = this.industryValue;
+        this.loadedFit = this.productFitOverrides || '';
         this.loading = true;
         this.error = undefined;
         this.plan = undefined;
@@ -181,6 +190,7 @@ export default class ProspectCallList extends LightningElement {
             interactions: !off(this.hideInteractions),
             owned: !off(this.hideOwned),
             interest: !off(this.hideInterest),
+            fit: !off(this.hideFit),
             notes: !off(this.hideNotes),
             call: !off(this.hideCall)
         };
@@ -202,11 +212,37 @@ export default class ProspectCallList extends LightningElement {
         return out;
     }
 
+    // "Roth IRA" values keyed by prospect id, contact name or company: "Lauren Bailey=Roth IRA, I01-02=CD"
+    get fitOverrides() {
+        const out = {};
+        (this.productFitOverrides || '').split(/[,;\n]/).forEach((pair) => {
+            const i = pair.indexOf('=');
+            if (i > 0) {
+                const key = pair.slice(0, i).trim().toLowerCase();
+                const text = pair.slice(i + 1).trim();
+                if (key && text) {
+                    out[key] = text;
+                }
+            }
+        });
+        return out;
+    }
+
     // ---------- data ----------
 
     decorate(p) {
+        const overrides = this.fitOverrides;
+        const fit =
+            overrides[String(p.id || '').toLowerCase()] ||
+            overrides[String(p.contactName || '').toLowerCase()] ||
+            overrides[String(p.company || '').toLowerCase()] ||
+            p.productFit ||
+            (p.productsInterested.find((x) => !p.productsOwned.includes(x)) || '');
         return {
             ...p,
+            fitText: fit || 'Not set',
+            hasFit: !!fit,
+            sizeText: p.employees > 0 ? p.employees + ' employees' : p.industry || 'Individual',
             interactionCount: p.interactions.length,
             ownedCount: p.productsOwned.length,
             interestCount: p.productsInterested.length,
@@ -640,7 +676,7 @@ export default class ProspectCallList extends LightningElement {
                     company: p.company,
                     title: 'Products owned',
                     value: p.ownedText,
-                    what: 'ADP products this customer already pays for.',
+                    what: 'Products this customer already has with you.',
                     means: p.noneOwned
                         ? 'New logo. Position the entry product and a clear first win.'
                         : 'Never pitch what they own. Use it as the anchor for cross-sell: ' + p.productsOwned[0] + ' pairs naturally with their interest areas.'
@@ -654,6 +690,16 @@ export default class ProspectCallList extends LightningElement {
                     means: p.noneInterested
                         ? 'No buying signals yet. Ask open questions and listen for a trigger.'
                         : 'Lead with ' + p.productsInterested[0] + '. Interest you can name is the strongest reason this call is worth making.'
+                };
+            case 'fit':
+                return {
+                    company: p.company,
+                    title: 'Product fit potential',
+                    value: p.fitText,
+                    what: 'A product they do not have yet that could be relevant, based on what they own and what they have asked about. Admins can change it in Lightning App Builder.',
+                    means: p.hasFit
+                        ? 'Use ' + p.fitText + ' as the follow-on idea once the main topic is settled. Do not lead with it.'
+                        : 'No fit suggested yet. Listen for a need and set one in App Builder.'
                 };
             case 'notes':
                 return {

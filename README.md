@@ -73,8 +73,9 @@ CSAT 20, NPS 20, buying interest 25, engagement 20, recency 15. High is 70 or mo
 - **Industry scenario**: a drop down (Default plus the ten industries above) that swaps the sample prospects, interactions and talking points. Saved with the page. Ignored when custom prospect data is filled in.
 - Title, subtitle (or hide it), logo URL and alt text.
 - Primary, accent and high priority colors, and the column header gradient (or plain headers).
-- Hide any column, and rename columns with `id=Name` pairs, for example `score=Priority, csat=Satisfaction`. Column ids: `score, prospect, lastContact, csat, nps, interactions, owned, interest, notes, call`.
-- Replace the sample data with your own JSON array. Each object takes `id, company, contactName, title, phone, employees, csat (0 to 5), nps (0 to 10), daysSinceContact, productsOwned [], productsInterested [], sensitiveTopics [], interactions [{when_x, channel, summary}], meetingNotes`. Scores are calculated for you.
+- **Product fit potential** column: a product the prospect does not have yet that could be relevant. Change it per prospect with `name=Product` pairs, for example `Lauren Bailey=Roth IRA, Larry Baxter=HELOC` (name can be the contact, company or prospect id). Hide it with the column toggle.
+- Hide any column, and rename columns with `id=Name` pairs, for example `score=Priority, csat=Satisfaction`. Column ids: `score, prospect, lastContact, csat, nps, interactions, owned, interest, fit, notes, call`.
+- Replace the sample data with your own JSON array. Each object takes `id, company, contactName, title, phone, employees, csat (0 to 5), nps (0 to 10), daysSinceContact, productsOwned [], productsInterested [], productFit, sensitiveTopics [], interactions [{when_x, channel, summary}], meetingNotes`. Scores are calculated for you.
 
 **Outbound Call Button**
 

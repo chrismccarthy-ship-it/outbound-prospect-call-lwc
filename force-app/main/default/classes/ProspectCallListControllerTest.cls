@@ -125,10 +125,15 @@ private class ProspectCallListControllerTest {
         for (String industry : ProspectIndustryData.INDUSTRIES) {
             List<ProspectCallListController.Prospect> rows = ProspectCallListController.getProspects(null, industry);
             System.assertEquals(6, rows.size(), industry);
+            System.assertEquals('Lauren Bailey', rows[0].contactName, industry);
+            System.assertEquals('Larry Baxter', rows[1].contactName, industry);
             for (ProspectCallListController.Prospect p : rows) {
                 System.assertEquals(industry, p.industry);
                 System.assert(ids.add(p.id), 'duplicate id ' + p.id);
-                System.assert(phones.add(p.phone), 'duplicate phone ' + p.phone);
+                System.assert(p.phone == ProspectIndustryData.LAUREN_PHONE || phones.add(p.phone), 'duplicate phone ' + p.phone);
+                System.assert(p.productsOwned.size() >= 2 && p.productsOwned.size() <= 4, 'owned count ' + p.id);
+                System.assert(!String.isBlank(p.productFit), 'fit ' + p.id);
+                System.assert(!p.productsOwned.contains(p.productFit), 'fit already owned ' + p.id);
                 System.assert(!p.interactions.isEmpty(), p.id);
                 System.assert(p.score >= 0 && p.score <= 100, p.id);
             }

@@ -82,6 +82,10 @@
                                     onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
                                     {p.interestText}
                                 </td></template>
+                                <template lwc:if={show.fit}><td class="metric" tabindex="0" data-id={p.id} data-metric="fit"
+                                    onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
+                                    <span class="chip chip-fit">{p.fitText}</span>
+                                </td></template>
                                 <template lwc:if={show.notes}><td class="metric cell-notes" tabindex="0" data-id={p.id} data-metric="notes"
                                     onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
                                     <span class="clamp">{p.meetingNotes}</span>
@@ -110,7 +114,7 @@
                             <div>
                                 <h3 class="d-company">{selected.company}</h3>
                                 <p class="d-contact">{selected.contactName}, {selected.title}</p>
-                                <p class="d-contact">{selected.employees} employees</p>
+                                <p class="d-contact">{selected.sizeText}</p>
                             </div>
                             <span class={selected.pillClass}>{selected.priority} · {selected.score}</span>
                         </div>
@@ -153,6 +157,10 @@
                                     <span key={x} class="chip chip-interest">{x}</span>
                                 </template>
                                 <template lwc:if={selected.noneInterested}><span class="muted">No interest shown</span></template>
+                            </div>
+                            <p class="chips-label">Product fit potential</p>
+                            <div class="chips">
+                                <span class="chip chip-fit">{selected.fitText}</span>
                             </div>
                         </section>
                     </div>
