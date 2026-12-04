@@ -11,6 +11,7 @@ Built as a demo for an outbound sales team. All prospect data in the box is made
 | `prospectCallList` (LWC) | Ranked prospect list for Home, App and Tab pages. Weighted priority score (0 to 100), high priority rows pinned and highlighted, every column sortable, CSAT, NPS, previous interactions, products owned and of interest, Agentforce meeting notes, Agentforce hover explanations on every metric, a Call button, and a Create Call Plan button. |
 | `outboundCallButton` (LWC) | A Launchpad-styled call button for Case, Account, Contact, Opportunity, Home and App pages. Dials the current record, a lookup field on it, a hardcoded Account or Contact Id, or a hardcoded phone number. Uses `lightning-click-to-dial`, so it hands the call to the registered softphone (Service Cloud Voice, Partner Telephony or Open CTI). |
 | `voiceCallPlan` (LWC) | Shows the saved call plan as a card on the VoiceCall record page, with a badge for whether it was created before the call. |
+| `ProspectIndustryData` (Apex) | Ten industry scenarios of six made-up prospects each: Retail Banking, Commercial Banking, Asset Management, Wealth Management, Financial Advisors, Insurance Brokerages, Insurance Agents, Insurance Carriers, Wealth Advisors and Tax Advisors. |
 | `ProspectCallListController` (Apex) | Sample data, weighted scoring, Agentforce notes and plan generation (with a rules-based fallback), and saving the plan to the voice call. |
 | `OutboundCallTargetController` (Apex) | Resolves which number the call button dials. `with sharing`, user mode SOQL, describe-validated field names. |
 | `Prospect_Call_Assistant` (prompt template) | Flex prompt template that writes the meeting notes and the call plan. |
@@ -69,6 +70,7 @@ CSAT 20, NPS 20, buying interest 25, engagement 20, recency 15. High is 70 or mo
 
 **Prospect Call List** (Home and App pages)
 
+- **Industry scenario**: a drop down (Default plus the ten industries above) that swaps the sample prospects, interactions and talking points. Saved with the page. Ignored when custom prospect data is filled in.
 - Title, subtitle (or hide it), logo URL and alt text.
 - Primary, accent and high priority colors, and the column header gradient (or plain headers).
 - Hide any column, and rename columns with `id=Name` pairs, for example `score=Priority, csat=Satisfaction`. Column ids: `score, prospect, lastContact, csat, nps, interactions, owned, interest, notes, call`.

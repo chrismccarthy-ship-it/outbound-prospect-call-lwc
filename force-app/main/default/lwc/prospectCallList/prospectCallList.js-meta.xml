@@ -11,6 +11,7 @@
     </targets>
     <targetConfigs>
         <targetConfig targets="lightning__HomePage,lightning__AppPage">
+            <property name="industry" type="String" label="Industry scenario" default="Default" datasource="Default,Retail Banking,Commercial Banking,Asset Management,Wealth Management,Financial Advisors,Insurance Brokerages,Insurance Agents,Insurance Carriers,Wealth Advisors,Tax Advisors" description="Picks the sample prospects shown in the list: companies, contacts, interactions and talking points for the chosen industry. Ignored when Custom prospect data is filled in."/>
             <property name="heading" type="String" label="Title" description="Heading shown at the top. Blank uses Prospects to call."/>
             <property name="subheading" type="String" label="Subtitle" description="Text under the title. Blank uses the default sentence."/>
             <property name="hideSubheading" type="Boolean" label="Hide subtitle" default="false" description="Remove the subtitle line."/>

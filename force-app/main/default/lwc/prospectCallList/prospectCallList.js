@@ -44,6 +44,7 @@ export default class ProspectCallList extends LightningElement {
     @api headerEndColor;
     @api plainHeaders = false;
     @api prospectsJson;
+    @api industry;
     @api hideScore = false;
     @api hideProspect = false;
     @api hideLastContact = false;
@@ -56,6 +57,7 @@ export default class ProspectCallList extends LightningElement {
     @api hideCall = false;
 
     loadedJson;
+    loadedIndustry;
     prospects = [];
     loading = true;
     error;
@@ -94,13 +96,17 @@ export default class ProspectCallList extends LightningElement {
             this.template.querySelector('.modal-primary')?.focus();
         }
         // Reload when the custom data setting changes in App Builder.
-        if (this.loadedJson !== undefined && (this.prospectsJson || '') !== this.loadedJson) {
+        if (
+            this.loadedJson !== undefined &&
+            ((this.prospectsJson || '') !== this.loadedJson || this.industryValue !== this.loadedIndustry)
+        ) {
             this.load();
         }
     }
 
     load() {
         this.loadedJson = this.prospectsJson || '';
+        this.loadedIndustry = this.industryValue;
         this.loading = true;
         this.error = undefined;
         this.plan = undefined;
@@ -108,7 +114,7 @@ export default class ProspectCallList extends LightningElement {
         this.callsById = {};
         this.saveById = {};
         this.notesById = {};
-        getProspects({ customJson: this.loadedJson || null })
+        getProspects({ customJson: this.loadedJson || null, industry: this.loadedIndustry })
             .then((data) => {
                 this.prospects = data.map((p) => this.decorate(p));
                 this.selectedId = this.sortedRows[0]?.id;
@@ -124,6 +130,11 @@ export default class ProspectCallList extends LightningElement {
     }
 
     // ---------- configuration ----------
+
+    get industryValue() {
+        const v = (this.industry || '').trim();
+        return v && v !== 'Default' ? v : null;
+    }
 
     get headingText() {
         return this.heading && this.heading.trim() ? this.heading : DEFAULT_HEADING;
@@ -300,7 +311,7 @@ export default class ProspectCallList extends LightningElement {
         }
         this.notesBusy = true;
         try {
-            const text = await generateNotes({ prospectId: id, customJson: this.loadedJson || null });
+            const text = await generateNotes({ prospectId: id, customJson: this.loadedJson || null, industry: this.loadedIndustry });
             this.notesById = { ...this.notesById, [id]: text };
         } catch (e) {
             this.notesById = { ...this.notesById, [id]: null };
@@ -331,7 +342,7 @@ export default class ProspectCallList extends LightningElement {
         this.planBusy = true;
         this.plan = undefined;
         try {
-            const plan = await createCallPlan({ prospectId: id, customJson: this.loadedJson || null });
+            const plan = await createCallPlan({ prospectId: id, customJson: this.loadedJson || null, industry: this.loadedIndustry });
             this.plansById = { ...this.plansById, [id]: plan };
             if (this.selectedId === id) {
                 this.plan = plan;

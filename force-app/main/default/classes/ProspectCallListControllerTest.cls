@@ -42,7 +42,7 @@ private class ProspectCallListControllerTest {
 
     @IsTest
     static void scoresAndPriorities() {
-        List<ProspectCallListController.Prospect> rows = ProspectCallListController.getProspects(null);
+        List<ProspectCallListController.Prospect> rows = ProspectCallListController.getProspects(null, null);
         System.assertEquals(9, rows.size());
         Map<String, ProspectCallListController.Prospect> byId = new Map<String, ProspectCallListController.Prospect>();
         for (ProspectCallListController.Prospect p : rows) {
@@ -57,12 +57,12 @@ private class ProspectCallListControllerTest {
 
     @IsTest
     static void planForHappyAndUnhappyProspects() {
-        ProspectCallListController.CallPlan happy = ProspectCallListController.createCallPlan('P-001', null);
+        ProspectCallListController.CallPlan happy = ProspectCallListController.createCallPlan('P-001', null, null);
         System.assert(!happy.talkAbout.isEmpty());
         System.assert(String.join(happy.avoid, ' ').contains('Do not pitch Workforce Now'));
         System.assert(String.join(happy.talkAbout, ' ').contains('introduction or a reference'));
 
-        ProspectCallListController.CallPlan unhappy = ProspectCallListController.createCallPlan('P-003', null);
+        ProspectCallListController.CallPlan unhappy = ProspectCallListController.createCallPlan('P-003', null, null);
         String avoid = String.join(unhappy.avoid, ' ');
         System.assert(avoid.contains('referral'));
         System.assert(avoid.contains('pricing'));
@@ -72,7 +72,7 @@ private class ProspectCallListControllerTest {
     @IsTest
     static void unknownProspectThrows() {
         try {
-            ProspectCallListController.createCallPlan('nope', null);
+            ProspectCallListController.createCallPlan('nope', null, null);
             System.assert(false, 'expected exception');
         } catch (AuraHandledException e) {
             System.assert(true);
@@ -91,10 +91,10 @@ private class ProspectCallListControllerTest {
 
     @IsTest
     static void fallsBackToRulesAndStoredNotes() {
-        System.assertEquals('Rules', ProspectCallListController.createCallPlan('P-002', null).source);
-        String notes = ProspectCallListController.generateNotes('P-002', null);
+        System.assertEquals('Rules', ProspectCallListController.createCallPlan('P-002', null, null).source);
+        String notes = ProspectCallListController.generateNotes('P-002', null, null);
         System.assert(notes.contains('Marcus'));
-        ProspectCallListController.Prospect p = ProspectCallListController.getProspects(null)[0];
+        ProspectCallListController.Prospect p = ProspectCallListController.getProspects(null, null)[0];
         System.assert(ProspectCallListController.facts(p).contains('Sensitive topics'));
     }
 
@@ -103,18 +103,42 @@ private class ProspectCallListControllerTest {
         String json = '[{"id":"X1","company":"Acme","contactName":"Ann Lee","phone":"4155550000","csat":4.5,"nps":9,'
             + '"daysSinceContact":2,"productsInterested":["RUN Powered by ADP"],'
             + '"interactions":[{"when_x":"Dec 01","channel":"Call","summary":"Intro call"}]},{"company":"Sparse Co"}]';
-        List<ProspectCallListController.Prospect> rows = ProspectCallListController.getProspects(json);
+        List<ProspectCallListController.Prospect> rows = ProspectCallListController.getProspects(json, null);
         System.assertEquals(2, rows.size());
         System.assertEquals('Acme', rows[0].company);
         System.assert(rows[0].score > 0);
         System.assertEquals('C-002', rows[1].id, 'Missing ids are generated');
         System.assertEquals('Low', rows[1].priority);
-        System.assertEquals('Rules', ProspectCallListController.createCallPlan('X1', json).source);
+        System.assertEquals('Rules', ProspectCallListController.createCallPlan('X1', json, null).source);
         try {
-            ProspectCallListController.getProspects('{not json');
+            ProspectCallListController.getProspects('{not json', null);
             System.assert(false, 'expected exception');
         } catch (AuraHandledException e) {
             System.assert(true);
         }
+    }
+
+    @IsTest
+    static void everyIndustryScenarioLoads() {
+        Set<String> ids = new Set<String>();
+        Set<String> phones = new Set<String>();
+        for (String industry : ProspectIndustryData.INDUSTRIES) {
+            List<ProspectCallListController.Prospect> rows = ProspectCallListController.getProspects(null, industry);
+            System.assertEquals(6, rows.size(), industry);
+            for (ProspectCallListController.Prospect p : rows) {
+                System.assertEquals(industry, p.industry);
+                System.assert(ids.add(p.id), 'duplicate id ' + p.id);
+                System.assert(phones.add(p.phone), 'duplicate phone ' + p.phone);
+                System.assert(!p.interactions.isEmpty(), p.id);
+                System.assert(p.score >= 0 && p.score <= 100, p.id);
+            }
+            ProspectCallListController.CallPlan plan = ProspectCallListController.createCallPlan(rows[0].id, null, industry);
+            System.assert(!plan.talkAbout.isEmpty());
+        }
+        // Case does not matter, blank and Default fall back to the original sample, custom JSON wins.
+        System.assertEquals(6, ProspectCallListController.getProspects(null, 'retail banking').size());
+        System.assertEquals(9, ProspectCallListController.getProspects(null, 'Default').size());
+        System.assertEquals(9, ProspectCallListController.getProspects(null, '').size());
+        System.assertEquals(1, ProspectCallListController.getProspects('[{"id":"X1","company":"Acme"}]', 'Tax Advisors').size());
     }
 }

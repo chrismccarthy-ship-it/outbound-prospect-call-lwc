@@ -24,6 +24,7 @@ public with sharing class ProspectCallListController {
 
     public class Prospect {
         @AuraEnabled public String id;
+        @AuraEnabled public String industry;
         @AuraEnabled public String company;
         @AuraEnabled public String contactName;
         @AuraEnabled public String title;
@@ -60,10 +61,18 @@ public with sharing class ProspectCallListController {
      * Prospect fields: id, company, contactName, title, phone, employees, csat, nps, daysSinceContact,
      * productsOwned, productsInterested, sensitiveTopics, interactions [{when_x, channel, summary}], meetingNotes.
      * Scores are always calculated here, so supplied scores are ignored.
+     * industry picks a built-in scenario from ProspectIndustryData when customJson is blank; blank or Default is the original sample.
      */
     @AuraEnabled
-    public static List<Prospect> getProspects(String customJson) {
-        List<Prospect> rows = String.isBlank(customJson) ? seed() : parseCustom(customJson);
+    public static List<Prospect> getProspects(String customJson, String industry) {
+        List<Prospect> rows;
+        if (!String.isBlank(customJson)) {
+            rows = parseCustom(customJson);
+        } else if (ProspectIndustryData.isIndustry(industry)) {
+            rows = ProspectIndustryData.rows(industry);
+        } else {
+            rows = seed();
+        }
         for (Prospect p : rows) {
             score(p);
         }
@@ -100,8 +109,8 @@ public with sharing class ProspectCallListController {
     public static final String TEMPLATE = 'Prospect_Call_Assistant';
 
     @AuraEnabled
-    public static CallPlan createCallPlan(String prospectId, String customJson) {
-        Prospect p = find(prospectId, customJson);
+    public static CallPlan createCallPlan(String prospectId, String customJson, String industry) {
+        Prospect p = find(prospectId, customJson, industry);
         CallPlan plan = null;
         String raw = runTemplate(facts(p), 'PLAN');
         if (raw != null) {
@@ -116,8 +125,8 @@ public with sharing class ProspectCallListController {
 
     /** Meeting notes written by the prompt template, falling back to the stored notes. */
     @AuraEnabled
-    public static String generateNotes(String prospectId, String customJson) {
-        Prospect p = find(prospectId, customJson);
+    public static String generateNotes(String prospectId, String customJson, String industry) {
+        Prospect p = find(prospectId, customJson, industry);
         String raw = runTemplate(facts(p), 'NOTES');
         return String.isBlank(raw) ? p.meetingNotes : raw.trim();
     }
@@ -187,8 +196,8 @@ public with sharing class ProspectCallListController {
         return digits.length() > 10 ? digits.right(10) : digits;
     }
 
-    private static Prospect find(String prospectId, String customJson) {
-        for (Prospect p : getProspects(customJson)) {
+    private static Prospect find(String prospectId, String customJson, String industry) {
+        for (Prospect p : getProspects(customJson, industry)) {
             if (p.id == prospectId) {
                 return p;
             }
@@ -200,6 +209,7 @@ public with sharing class ProspectCallListController {
     private static String facts(Prospect p) {
         List<String> lines = new List<String>{
             'Company: ' + p.company,
+            'Industry: ' + (String.isBlank(p.industry) ? 'not specified' : p.industry),
             'Contact: ' + p.contactName + ', ' + p.title,
             'Employees: ' + p.employees,
             'Priority: ' + p.priority + ' (score ' + p.score + ' of 100)',
