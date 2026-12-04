@@ -402,8 +402,52 @@
 
 .chip-fit {
     display: inline-block;
-    background: #dcfce7;
-    color: #14532d;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.25rem 0.75rem;
+    text-align: center;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(90deg, var(--lp-a, #0b72d4), var(--lp-b, #7b5cf0));
+}
+
+.cell-fit {
+    text-align: center;
+}
+
+.cell-fit .chip-fit {
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.fit-pct {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #5c5c5c;
+}
+
+.fit-hi {
+    color: #0a6b2d;
+}
+
+.fit-mid {
+    color: #8a5a00;
+}
+
+.fit-lo {
+    color: #5c5c5c;
+}
+
+.fit-reasons {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.8125rem;
+    color: #333;
 }
 
 .chip-interest {

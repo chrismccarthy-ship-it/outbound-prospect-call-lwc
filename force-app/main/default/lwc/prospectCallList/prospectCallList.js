@@ -19,7 +19,7 @@ const COLUMNS = [
     { id: 'interactions', key: 'interactionCount', label: 'Interactions', sortable: true },
     { id: 'owned', key: 'ownedCount', label: 'Owns', sortable: true },
     { id: 'interest', key: 'interestCount', label: 'Interested in', sortable: true },
-    { id: 'fit', key: 'fitText', label: 'Product fit potential', sortable: true },
+    { id: 'fit', key: 'fitSort', label: 'Product fit potential', sortable: true },
     { id: 'notes', key: 'meetingNotes', label: 'Latest meeting notes', sortable: true },
     { id: 'call', key: 'call', label: 'Call', sortable: false }
 ];
@@ -230,6 +230,32 @@ export default class ProspectCallList extends LightningElement {
 
     // ---------- data ----------
 
+    // Agentforce likelihood for the suggested product, with the reasons behind it.
+    fitDetails(p, fit) {
+        const score = fit && p.fitScores ? p.fitScores[fit] : undefined;
+        const pct = Number.isInteger(score) ? score : null;
+        const reasons = [];
+        if (pct !== null) {
+            const base = p.fitBase ? p.fitBase[fit] : undefined;
+            if (Number.isInteger(base)) {
+                reasons.push(
+                    'Historical attach rate for ' + fit + (p.industry ? ' in ' + p.industry : '') + ': ' + base + '%'
+                );
+            }
+            (p.fitFactors || []).forEach((f) => reasons.push(f));
+            if ((p.productsInterested || []).includes(fit)) {
+                reasons.push('Has already asked about it: +12');
+            }
+        }
+        return {
+            fitPct: pct,
+            fitSort: pct === null ? -1 : pct,
+            fitPctText: pct === null ? 'No estimate' : pct + '% likely',
+            fitPctClass: 'fit-pct ' + (pct === null ? 'fit-lo' : pct >= 50 ? 'fit-hi' : pct >= 30 ? 'fit-mid' : 'fit-lo'),
+            fitReasons: reasons.map((text, i) => ({ key: 'r' + i, text }))
+        };
+    }
+
     decorate(p) {
         const overrides = this.fitOverrides;
         const fit =
@@ -242,6 +268,7 @@ export default class ProspectCallList extends LightningElement {
             ...p,
             fitText: fit || 'Not set',
             hasFit: !!fit,
+            ...this.fitDetails(p, fit),
             sizeText: p.employees > 0 ? p.employees + ' employees' : p.industry || 'Individual',
             interactionCount: p.interactions.length,
             ownedCount: p.productsOwned.length,
@@ -695,11 +722,11 @@ export default class ProspectCallList extends LightningElement {
                 return {
                     company: p.company,
                     title: 'Product fit potential',
-                    value: p.fitText,
-                    what: 'A product they do not have yet that could be relevant, based on what they own and what they have asked about. Admins can change it in Lightning App Builder.',
-                    means: p.hasFit
-                        ? 'Use ' + p.fitText + ' as the follow-on idea once the main topic is settled. Do not lead with it.'
-                        : 'No fit suggested yet. Listen for a need and set one in App Builder.'
+                    value: p.fitText + (p.fitPct === null ? '' : ', ' + p.fitPct + '% likely'),
+                    what: 'A product they do not have yet that could be relevant. The percentage is an Agentforce estimate of how likely they are to take it, from customer factors and the historical purchasing pattern for this product in the industry. It is an illustrative score, not a trained model. Admins can change the product in Lightning App Builder.',
+                    means: p.fitReasons.length
+                        ? 'Behind the number: ' + p.fitReasons.map((r) => r.text).join('. ') + '.'
+                        : 'No estimate for this product. Pick one from the industry catalog in App Builder, or add a productFit to the data.'
                 };
             case 'notes':
                 return {

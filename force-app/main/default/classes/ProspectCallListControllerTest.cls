@@ -134,6 +134,9 @@ private class ProspectCallListControllerTest {
                 System.assert(p.productsOwned.size() >= 2 && p.productsOwned.size() <= 4, 'owned count ' + p.id);
                 System.assert(!String.isBlank(p.productFit), 'fit ' + p.id);
                 System.assert(!p.productsOwned.contains(p.productFit), 'fit already owned ' + p.id);
+                System.assert(ProspectIndustryData.baseRates(industry).containsKey(p.productFit), 'fit not in catalog ' + p.id + ' ' + p.productFit);
+                Integer pct = p.fitScores.get(p.productFit);
+                System.assert(pct != null && pct >= 5 && pct <= 95, 'likelihood ' + p.id);
                 System.assert(!p.interactions.isEmpty(), p.id);
                 System.assert(p.score >= 0 && p.score <= 100, p.id);
             }

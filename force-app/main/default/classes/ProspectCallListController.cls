@@ -36,6 +36,9 @@ public with sharing class ProspectCallListController {
         @AuraEnabled public List<String> productsOwned = new List<String>();
         @AuraEnabled public List<String> productsInterested = new List<String>();
         @AuraEnabled public String productFit;      // a product they do not own that could be relevant
+        @AuraEnabled public Map<String, Integer> fitScores = new Map<String, Integer>();  // product to likelihood %, 5 to 95
+        @AuraEnabled public Map<String, Integer> fitBase = new Map<String, Integer>();    // product to historical attach rate %
+        @AuraEnabled public List<String> fitFactors = new List<String>();                 // customer factors, signed points
         @AuraEnabled public List<String> sensitiveTopics = new List<String>();
         @AuraEnabled public List<Interaction> interactions = new List<Interaction>();
         @AuraEnabled public String meetingNotes;
@@ -67,15 +70,20 @@ public with sharing class ProspectCallListController {
     @AuraEnabled
     public static List<Prospect> getProspects(String customJson, String industry) {
         List<Prospect> rows;
+        String rateKey;
         if (!String.isBlank(customJson)) {
             rows = parseCustom(customJson);
+            rateKey = null;
         } else if (ProspectIndustryData.isIndustry(industry)) {
             rows = ProspectIndustryData.rows(industry);
+            rateKey = industry;
         } else {
             rows = seed();
+            rateKey = ProspectIndustryData.DEFAULT_LABEL;
         }
         for (Prospect p : rows) {
             score(p);
+            fit(p, rateKey);
         }
         return rows;
     }
@@ -303,6 +311,52 @@ public with sharing class ProspectCallListController {
         p.priority = p.score >= HIGH_THRESHOLD ? 'High' : (p.score >= MEDIUM_THRESHOLD ? 'Medium' : 'Low');
     }
 
+    public static final Integer FIT_DEFAULT_BASE = 25;
+    public static final Integer FIT_INTEREST_BONUS = 12;
+
+    /**
+     * Product fit likelihood, 5 to 95. Illustrative rules, not a trained model:
+     *   historical attach rate of the product in the industry (ProspectIndustryData.baseRates)
+     *   + satisfaction + NPS + recency of contact + breadth of products held (purchasing pattern)
+     *   + a bonus when the prospect has already asked about the product.
+     * A score is stored for every product in the industry catalog they do not own, so the App Builder override
+     * for the suggested product can be scored without another server call.
+     */
+    @TestVisible
+    private static void fit(Prospect p, String rateKey) {
+        Map<String, Integer> base = ProspectIndustryData.baseRates(rateKey);
+        Integer sentiment = Integer.valueOf(Math.round((p.csat - 3.5) * 8));
+        Integer nps = (p.nps - 7) * 2;
+        Integer recency = p.daysSinceContact <= 7 ? 5 : (p.daysSinceContact <= 21 ? 2 : (p.daysSinceContact <= 45 ? 0 : -6));
+        Integer held = Math.min(p.productsOwned.size(), 4) * 2;
+        Integer adjust = sentiment + nps + recency + held;
+        p.fitFactors = new List<String>{
+            'Satisfaction (CSAT ' + p.csat + '): ' + signed(sentiment),
+            'Loyalty (NPS ' + p.nps + '): ' + signed(nps),
+            'Last contact ' + p.daysSinceContact + ' days ago: ' + signed(recency),
+            'Products held (' + p.productsOwned.size() + '): ' + signed(held)
+        };
+        p.fitBase = new Map<String, Integer>();
+        p.fitScores = new Map<String, Integer>();
+        Set<String> interested = new Set<String>(p.productsInterested);
+        for (String product : base.keySet()) {
+            if (!p.productsOwned.contains(product)) {
+                p.fitBase.put(product, base.get(product));
+            }
+        }
+        if (!String.isBlank(p.productFit) && !p.fitBase.containsKey(p.productFit) && !p.productsOwned.contains(p.productFit)) {
+            p.fitBase.put(p.productFit, FIT_DEFAULT_BASE);
+        }
+        for (String product : p.fitBase.keySet()) {
+            Integer total = p.fitBase.get(product) + adjust + (interested.contains(product) ? FIT_INTEREST_BONUS : 0);
+            p.fitScores.put(product, Math.max(5, Math.min(95, total)));
+        }
+    }
+
+    private static String signed(Integer n) {
+        return (n >= 0 ? '+' : '') + n;
+    }
+
     @TestVisible
     private static CallPlan buildPlan(Prospect p) {
         CallPlan plan = new CallPlan();
@@ -342,7 +396,7 @@ public with sharing class ProspectCallListController {
             plan.talkAbout.add('At ' + p.employees + ' employees, keep it simple: time saved on payroll and onboarding.');
         }
         if (!String.isBlank(p.productFit)) {
-            plan.talkAbout.add('Product fit potential: ' + p.productFit + '. They do not have it yet and it connects to what they already use.');
+            plan.talkAbout.add('Product fit potential: ' + p.productFit + (p.fitScores.containsKey(p.productFit) ? ' (' + p.fitScores.get(p.productFit) + '% estimated likelihood)' : '') + '. They do not have it yet and it connects to what they already use.');
         }
 
         // What not to discuss.

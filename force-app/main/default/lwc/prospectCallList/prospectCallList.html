@@ -82,9 +82,10 @@
                                     onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
                                     {p.interestText}
                                 </td></template>
-                                <template lwc:if={show.fit}><td class="metric" tabindex="0" data-id={p.id} data-metric="fit"
+                                <template lwc:if={show.fit}><td class="metric cell-fit" tabindex="0" data-id={p.id} data-metric="fit"
                                     onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
                                     <span class="chip chip-fit">{p.fitText}</span>
+                                    <span class={p.fitPctClass}><span class="ai-dot" aria-hidden="true"></span>{p.fitPctText}</span>
                                 </td></template>
                                 <template lwc:if={show.notes}><td class="metric cell-notes" tabindex="0" data-id={p.id} data-metric="notes"
                                     onmouseenter={showTip} onmouseleave={hideTip} onfocus={showTip} onblur={hideTip}>
@@ -161,7 +162,16 @@
                             <p class="chips-label">Product fit potential</p>
                             <div class="chips">
                                 <span class="chip chip-fit">{selected.fitText}</span>
+                                <span class={selected.fitPctClass}><span class="ai-dot" aria-hidden="true"></span>{selected.fitPctText}</span>
                             </div>
+                            <template lwc:if={selected.fitReasons.length}>
+                                <p class="chips-label">Why Agentforce says so</p>
+                                <ul class="fit-reasons">
+                                    <template for:each={selected.fitReasons} for:item="r">
+                                        <li key={r.key}>{r.text}</li>
+                                    </template>
+                                </ul>
+                            </template>
                         </section>
                     </div>
 
