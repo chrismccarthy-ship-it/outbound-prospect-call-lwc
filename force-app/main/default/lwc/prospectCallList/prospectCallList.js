@@ -3,6 +3,7 @@ import getProspects from '@salesforce/apex/ProspectCallListController.getProspec
 import createCallPlan from '@salesforce/apex/ProspectCallListController.createCallPlan';
 import generateNotes from '@salesforce/apex/ProspectCallListController.generateNotes';
 import saveCallPlanToVoiceCall from '@salesforce/apex/ProspectCallListController.saveCallPlanToVoiceCall';
+import TITLE_BADGE from '@salesforce/resourceUrl/ProspectCallListBadge';
 
 // The voice call record appears only once the softphone connects, so retry for a while.
 const SAVE_RETRY_MS = 5000;
@@ -144,6 +145,8 @@ export default class ProspectCallList extends LightningElement {
         const v = (this.industry || '').trim();
         return v && v !== 'Default' ? v : null;
     }
+
+    titleBadgeUrl = TITLE_BADGE;
 
     get headingText() {
         return this.heading && this.heading.trim() ? this.heading : DEFAULT_HEADING;
