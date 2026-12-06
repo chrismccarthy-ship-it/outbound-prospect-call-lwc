@@ -3,7 +3,8 @@
  * and assigns it to whoever owned the call.
  *
  * When is a call "ended"? When CallDisposition is set (completed, missed, no answer, and so on)
- * or CallDurationInSeconds is filled in. The Task stores the VoiceCall Id in the standard
+ * or CallDurationInSeconds or CallEndDateTime is filled in. Disposition and duration are written
+ * by the telephony system and can't be set from Apex, so the end time also counts. The Task stores the VoiceCall Id in the standard
  * Task.CallObject field, so a call never gets a second Task even though other automation updates
  * VoiceCall again after the call.
  *
@@ -95,7 +96,7 @@ public without sharing class VoiceCallFollowUpTask {
 
     @TestVisible
     private static Boolean isEnded(VoiceCall vc) {
-        return !String.isBlank(vc.CallDisposition) || vc.CallDurationInSeconds != null;
+        return !String.isBlank(vc.CallDisposition) || vc.CallDurationInSeconds != null || vc.CallEndDateTime != null;
     }
 
     @TestVisible

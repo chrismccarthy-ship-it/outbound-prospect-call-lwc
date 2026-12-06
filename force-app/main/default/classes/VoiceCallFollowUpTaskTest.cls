@@ -17,7 +17,8 @@ private class VoiceCallFollowUpTaskTest {
     private static VoiceCall build(Id callId, String type, Id owner, Id related, String disposition, Integer seconds) {
         return new VoiceCall(Id = callId, CallType = type, OwnerId = owner, RelatedRecordId = related,
             CallDisposition = disposition, FromPhoneNumber = '+14155550101', ToPhoneNumber = '+14155550202',
-            CallDurationInSeconds = seconds, CallEndDateTime = Datetime.now());
+            CallDurationInSeconds = seconds,
+            CallEndDateTime = (disposition == null && seconds == null) ? null : Datetime.now());
     }
 
     @IsTest
@@ -48,8 +49,7 @@ private class VoiceCallFollowUpTaskTest {
         VoiceCall vc = call('Outbound', UserInfo.getUserId(), null, 'completed');
         VoiceCallFollowUpTask.handle(new List<VoiceCall>{ vc }, null);
         // Simulate a later update in a new transaction: clear the static guard by using a fresh call list and old map.
-        VoiceCall before = build(vc.Id, 'Outbound', UserInfo.getUserId(), null, null, null);
-        Test.startTest();
+        VoiceCall before = build(vc.Id, 'Outbound', UserInfo.getUserId(), null, null, null);        Test.startTest();
         VoiceCallFollowUpTask.handle(new List<VoiceCall>{ vc }, new Map<Id, VoiceCall>{ vc.Id => before });
         Test.stopTest();
         System.assertEquals(1, [SELECT COUNT() FROM Task WHERE CallObject = :String.valueOf(vc.Id)]);
@@ -57,8 +57,7 @@ private class VoiceCallFollowUpTaskTest {
 
     @IsTest
     static void callThatHasNotEndedGetsNoTask() {
-        VoiceCall vc = call('Inbound', UserInfo.getUserId(), null, null);
-        VoiceCallFollowUpTask.handle(new List<VoiceCall>{ vc }, null);
+        VoiceCall vc = call('Inbound', UserInfo.getUserId(), null, null);        VoiceCallFollowUpTask.handle(new List<VoiceCall>{ vc }, null);
         System.assertEquals(0, [SELECT COUNT() FROM Task]);
     }
 
@@ -111,18 +110,15 @@ private class VoiceCallFollowUpTaskTest {
         try {
             vc = new VoiceCall(CallType = 'Outbound', ToPhoneNumber = '+14155550303', FromPhoneNumber = '+14155550404',
                 VendorCallKey = 'fu-' + String.valueOf(Crypto.getRandomInteger()),
-                CallStartDateTime = Datetime.now().addMinutes(-3), CallEndDateTime = Datetime.now());
+                CallStartDateTime = Datetime.now().addMinutes(-3));
             insert vc;
         } catch (Exception e) {
             // Some orgs block VoiceCall inserts outside a telephony session; the handler is covered above.
             return;
         }
         System.assertEquals(0, [SELECT COUNT() FROM Task WHERE CallObject = :String.valueOf(vc.Id)], 'not ended yet');
-        try {
-            update new VoiceCall(Id = vc.Id, CallDisposition = 'completed', CallDurationInSeconds = 180);
-        } catch (Exception e) {
-            return; // disposition not updatable by DML in this org
-        }
+        // Disposition and duration are system-written, so end the call with the end time.
+        update new VoiceCall(Id = vc.Id, CallEndDateTime = Datetime.now());
         System.assertEquals(1, [SELECT COUNT() FROM Task WHERE CallObject = :String.valueOf(vc.Id)], 'task after the call ends');
     }
 }

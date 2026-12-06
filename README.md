@@ -32,7 +32,7 @@ Built as a demo for an outbound sales team. All prospect data in the box is made
 
 When a voice call ends (inbound, outbound, callback or transfer), a trigger creates one open Task:
 
-- **When:** the first save where `CallDisposition` or `CallDurationInSeconds` is set. Internal, coach and bridge legs are skipped.
+- **When:** the first save where `CallDisposition`, `CallDurationInSeconds` or `CallEndDateTime` is set. Disposition and duration are written by the telephony system and can't be set from Apex, so the end time also counts. Internal, coach and bridge legs are skipped.
 - **Assigned to:** the first active user among the VoiceCall owner, `VoiceCall.UserId`, the Omni-Channel agent who accepted the call, and the owner of the related record. Inbound calls can stay owned by a queue, and a Task cannot be owned by a queue, so the fallbacks matter. No user found means no Task.
 - **Linked to:** a Contact or Lead goes on Name (WhoId); the related record (Case, Account, Opportunity and so on) goes on Related To (WhatId).
 - **Content:** subject such as "Follow up: outbound call with +1 415 555 0101 (no-answer)", due the next business day, with the outcome, duration, the call plan from before the call and a link to the voice call.
