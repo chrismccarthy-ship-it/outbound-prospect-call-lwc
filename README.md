@@ -19,6 +19,7 @@ Built as a demo for an outbound sales team. All prospect data in the box is made
 | `VoiceCall.Call_Plan__c` | Long text area (32,000) holding the call plan. |
 | `VoiceCall.Call_Plan_Created_Before_Call__c` | Checkbox: the plan existed before the call was placed. |
 | `Prospect_Call_Home` (Flexipage) | A Home page with the Prospect Call List on it. Deployed inactive. |
+| `VoiceCallFollowUpTask` (Apex) + `VoiceCallFollowUpTaskTrigger` | Creates one open follow-up Task when any inbound, outbound, callback or transfer call ends, assigned to the call owner. See *Automatic follow-up task*. |
 
 ## How it works
 
@@ -26,6 +27,18 @@ Built as a demo for an outbound sales team. All prospect data in the box is made
 2. If the rep clicks **Call** with no plan, a dialog stops them and offers Create Call Plan. Choosing **Call anyway** shows a second, more detailed prompt before the call is placed.
 3. When the call is placed, the list looks for the VoiceCall record (it only exists once the softphone connects), retrying every 5 seconds for up to 2 minutes. It matches an Outbound voice call from the last 30 minutes, owned by or created by the rep, whose `ToPhoneNumber` has the same last 10 digits as the prospect.
 4. It writes the plan to `Call_Plan__c` and ticks `Call_Plan_Created_Before_Call__c` only if the plan existed before the call was placed. A plan created after the call started is still saved, with the box unchecked.
+
+### Automatic follow-up task
+
+When a voice call ends (inbound, outbound, callback or transfer), a trigger creates one open Task:
+
+- **When:** the first save where `CallDisposition` or `CallDurationInSeconds` is set. Internal, coach and bridge legs are skipped.
+- **Assigned to:** the first active user among the VoiceCall owner, `VoiceCall.UserId`, the Omni-Channel agent who accepted the call, and the owner of the related record. Inbound calls can stay owned by a queue, and a Task cannot be owned by a queue, so the fallbacks matter. No user found means no Task.
+- **Linked to:** a Contact or Lead goes on Name (WhoId); the related record (Case, Account, Opportunity and so on) goes on Related To (WhatId).
+- **Content:** subject such as "Follow up: outbound call with +1 415 555 0101 (no-answer)", due the next business day, with the outcome, duration, the call plan from before the call and a link to the voice call.
+- **No duplicates:** the VoiceCall Id is stored in the standard Task `CallObject` field and checked before insert, so later updates to the call by other automation do not create a second Task.
+
+To turn it off, deactivate `VoiceCallFollowUpTaskTrigger`. Change the call types or due date in the constants at the top of `VoiceCallFollowUpTask`.
 
 ### Priority score
 
